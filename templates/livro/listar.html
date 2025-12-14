@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Lista de Resenhas{% endblock %}
+
+{% block content %}
+<div class="container mt-4" style="width: 100%; max-width: 1200px; margin: auto; padding: 20px 0px 40px 0px;">
+    <h2 style="font-family: Arial, Helvetica, sans-serif;">Minhas Estatísticas</h2>
+    <div style="display: flex; justify-content: space-between; margin-bottom: 24px; gap: 14px; padding: 0px;">
+        <div style="flex: 1; background-color: white; border-radius: 2px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+            <p style="font-weight: lighter; font-size: small;">Total de Livros</p>
+            <p>{{ total_livros }}</p>
+        </div>
+        <div style="flex: 1; background-color: white; border-radius: 2px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+            <p style="font-weight: lighter; font-size: small;">Média de Notas</p>
+            <p>{{ media_notas }}</p>
+        </div>
+        <div style="flex: 1; background-color: white; border-radius: 2px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+            <p style="font-weight: lighter; font-size: small;">Lidos este Ano</p>
+            <p>{{ livros_lidos_ano }}</p>
+        </div>
+        <div style="flex: 1; background-color: white; border-radius: 2px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+            <p style="font-weight: lighter; font-size: small;">Lendo Agora</p>
+            <p>{{ livros_lendo_agora }}</p>
+        </div>
+    </div>
+</div>
+
+<h2 style="margin-bottom: 24px;">Minhas Resenhas</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 24px;">
+    {% for livro in livros %}
+    <div style="background-color: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.1); position: relative;">
+        <a href="{% url 'detalhar-livro' livro.id %}" style="text-decoration: none; color: inherit; display: block;">
+            <img src="{% url 'livro-capa' livro.capa.name|cut:'livro/fotos/' %}" alt="Capa do livro" style="width: 100%; height: 240px; object-fit: cover;">
+            <div style="padding: 12px;">
+                <h4 style="margin: 0;">{{ livro.titulo }}</h4>
+                <p style="font-size: 0.9em; color: #777;">{{ livro.autor }}</p>
+                <p style="font-size: 0.9em; color: #777;"><strong>Nota:</strong> {{ livro.nota }}</p>
+            </div>
+        </a>
+        <div style="position: absolute; top: 8px; right: 8px; display: flex; gap: 8px;">
+            <a href="{% url 'editar-livro' livro.id %}" title="Editar" style="background-color: #e9e510; color: white; padding: 4px 8px; border-radius: 6px; text-decoration: none; font-size: 0.8em;">
+                ✏️
+            </a>
+            <a href="#" class="btn-deletar-livro" data-livro-id="{{ livro.id }}" title="Excluir" style="background-color: #d32f2f; color: white; padding: 4px 8px; border-radius: 6px; text-decoration: none; font-size: 0.8em;">
+                🗑️
+            </a>
+        </div>
+    </div>
+    {% empty %}
+    <p>Você ainda não cadastrou nenhum livro.</p>
+    {% endfor %}
+</div>
+
+<!-- Modal de confirmação (fora do loop!) -->
+<div id="modal-confirmar-delete" class="modal" tabindex="-1" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;">
+  <div style="background:white; padding:32px; border-radius:8px; text-align:center; min-width:300px;">
+    <p>Tem certeza que deseja excluir este livro?</p>
+    <form id="form-delete-livro" method="POST" style="display:inline;">
+      {% csrf_token %}
+      <button type="button" id="cancelar-delete" class="btn btn-outline-secondary">Cancelar</button>
+      <button type="submit" class="btn btn-outline-danger">Excluir</button>
+    </form>
+  </div>
+</div>
+
+<script>
+    document.querySelectorAll('.btn-deletar-livro').forEach(button => {
+        button.addEventListener('click', function(event) {
+            event.preventDefault();
+            const livroId = this.getAttribute('data-livro-id');
+            const modal = document.getElementById('modal-confirmar-delete');
+            const formDelete = document.getElementById('form-delete-livro');
+            formDelete.action = `livros/${livroId}/delete/`;
+            modal.style.display = 'flex';
+        });
+    });
+
+    document.getElementById('cancelar-delete').addEventListener('click', function() {
+        document.getElementById('modal-confirmar-delete').style.display = 'none';
+    });
+</script>
+{% endblock %}

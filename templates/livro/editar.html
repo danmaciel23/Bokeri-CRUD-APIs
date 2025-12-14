@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load static %}
+
+<header>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    
+</header>
+
+{% block content %}
+
+
+<div class="w-100">
+    <h1 class="mb-4">Editar Livro</h1>
+</div>
+
+<form method="POST" enctype="multipart/form-data" id="form-editar-livro">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <a href="{% url 'listar-livros' %}" class="btn btn-outline-danger">Cancelar</a>
+    <button type="submit" class="btn btn-outline-success">Salvar</button>
+    
+</form>
+{% endblock %}

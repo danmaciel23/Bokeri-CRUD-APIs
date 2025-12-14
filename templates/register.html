@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Registrar Usuário{% endblock %}
+
+{% block content %}
+
+<h1>Registrar Usuário</h1>
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <a href="{% url 'login' %}" class="btn btn-outline-danger">Cancelar</a>
+    <button type="submit" class="btn btn-outline-success">Registrar</button>
+</form>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+
+{% endblock %}

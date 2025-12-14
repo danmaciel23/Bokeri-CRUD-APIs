@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+
+{% block title %}Criar Resenha{% endblock %}
+{% block content %}
+<h1>Criar Resenha</h1>
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <a href="{% url 'listar-livros' %}" class="btn btn-outline-danger">Cancelar</a>
+    <button type="submit" class="btn btn-outline-success">Salvar</button>
+    
+</form>
+
+{% if form.errors %}
+    <div class="alert alert-danger">
+        <strong>Erro!</strong> Por favor, corrija os erros abaixo.
+        <ul>
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+{% endblock %}
